@@ -1,4 +1,4 @@
-// PocketArcade — Vanilla JS controller reading iframe entries from /games.json
+// PocketArcade — Vanilla JS controller reading iframe entries from ./games.json
 
 const STORAGE_FAVS = 'pa_favorites_v1';
 const STORAGE_RECENT = 'pa_recent_v1';
@@ -88,8 +88,12 @@ function buildIframeFromCatalogEntry(game) {
     src = game.src;
   }
 
-  // Only allow safe http(s) or relative paths (block javascript: URLs)
-  const isSafeUrl = src.startsWith('/') || src.startsWith('https://') || src.startsWith('http://');
+  const isSafeUrl =
+    src.startsWith('./') ||
+    src.startsWith('/') ||
+    src.startsWith('https://') ||
+    src.startsWith('http://');
+
   if (!isSafeUrl) {
     return null;
   }
@@ -104,16 +108,16 @@ function buildIframeFromCatalogEntry(game) {
 }
 
 /**
- * Custom inline SVG vector artwork for secondary catalog cards without raster covers.
+ * Custom inline SVG vector artwork for secondary catalog cards.
  */
 function createInlineArtSvg(svgKey, title) {
   const wrap = document.createElement('div');
-  wrap.className = 'w-full h-full flex items-center justify-center bg-[#12151C] relative overflow-hidden';
+  wrap.className = 'inline-art-wrap';
 
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', '0 0 320 240');
-  svg.setAttribute('class', 'w-full h-full game-thumb');
+  svg.setAttribute('class', 'game-thumb');
   svg.setAttribute('aria-label', title);
 
   if (svgKey === 'minesweeper') {
@@ -220,7 +224,7 @@ function launchGame(gameId) {
     els.iframeMount.appendChild(iframeEl);
   } else {
     const errBox = document.createElement('div');
-    errBox.className = 'w-full h-full flex items-center justify-center p-8 text-sm text-[#9CA3AF]';
+    errBox.className = 'iframe-error';
     errBox.textContent = 'Unable to load this game iframe. Check the src URL in games.json.';
     els.iframeMount.appendChild(errBox);
   }
@@ -275,23 +279,22 @@ function renderRecent() {
   validRecent.forEach((game) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className =
-      'flex items-center justify-between gap-3 p-3.5 bg-[#171A21] border border-[#252A36] rounded-xl hover:border-[#363E52] transition-colors text-left cursor-pointer';
+    btn.className = 'recent-item';
     btn.addEventListener('click', () => launchGame(game.id));
 
     const info = document.createElement('div');
-    info.className = 'min-w-0';
+    info.className = 'recent-info';
 
     const title = document.createElement('div');
-    title.className = 'font-display text-sm font-bold text-[#F3F4F6] truncate';
+    title.className = 'recent-title';
     title.textContent = game.title;
 
     const meta = document.createElement('div');
-    meta.className = 'text-xs text-[#9CA3AF] truncate mt-0.5';
+    meta.className = 'recent-cat';
     meta.textContent = game.category;
 
     const action = document.createElement('span');
-    action.className = 'text-xs font-semibold text-[#FF6B4A] whitespace-nowrap shrink-0';
+    action.className = 'recent-resume';
     action.textContent = 'Resume';
 
     info.appendChild(title);
@@ -306,14 +309,14 @@ function renderCatalog() {
   if (state.loading) {
     els.gamesGrid.innerHTML = '';
     els.catalogStatus.classList.remove('hidden');
-    els.catalogStatus.innerHTML = '<p class="text-sm text-[#9CA3AF]">Loading game catalog...</p>';
+    els.catalogStatus.textContent = 'Loading game catalog...';
     return;
   }
 
   if (state.error) {
     els.gamesGrid.innerHTML = '';
     els.catalogStatus.classList.remove('hidden');
-    els.catalogStatus.innerHTML = `<p class="text-sm text-[#FF6B4A]">${state.error}</p>`;
+    els.catalogStatus.textContent = state.error;
     return;
   }
 
@@ -328,20 +331,21 @@ function renderCatalog() {
       state.filter === 'Favorites'
         ? 'No favorite games saved yet. Save any game from the catalog to find it quickly here.'
         : 'No games matched your current filter or search.';
-    els.catalogStatus.innerHTML = `
-      <p class="text-sm text-[#9CA3AF] max-w-md mx-auto mb-4">${msg}</p>
-      <button id="resetFilterBtn" type="button" class="px-4 py-2 text-xs font-bold text-[#0F1115] bg-[#FF6B4A] rounded-lg cursor-pointer">
-        Show All Games
-      </button>
-    `;
-    const resetBtn = document.getElementById('resetFilterBtn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        state.search = '';
-        els.searchInput.value = '';
-        setCategoryFilter('All');
-      });
-    }
+    els.catalogStatus.innerHTML = '';
+    const p = document.createElement('p');
+    p.style.marginBottom = '16px';
+    p.textContent = msg;
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-primary btn-sm';
+    resetBtn.textContent = 'Show All Games';
+    resetBtn.addEventListener('click', () => {
+      state.search = '';
+      els.searchInput.value = '';
+      setCategoryFilter('All');
+    });
+    els.catalogStatus.appendChild(p);
+    els.catalogStatus.appendChild(resetBtn);
     return;
   }
 
@@ -351,12 +355,11 @@ function renderCatalog() {
   list.forEach((game) => {
     const isFav = state.favorites.includes(game.id);
     const card = document.createElement('article');
-    card.className = 'game-card flex flex-col bg-[#171A21] border border-[#252A36] rounded-xl overflow-hidden';
+    card.className = 'game-card';
 
-    // 4:3 Media Frame
     const mediaBtn = document.createElement('button');
     mediaBtn.type = 'button';
-    mediaBtn.className = 'relative aspect-[4/3] w-full overflow-hidden bg-[#11141B] text-left cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B4A]';
+    mediaBtn.className = 'card-media-btn';
     mediaBtn.setAttribute('aria-label', `Play ${game.title}`);
     mediaBtn.addEventListener('click', () => launchGame(game.id));
 
@@ -366,7 +369,7 @@ function renderCatalog() {
       img.alt = game.title;
       img.loading = 'lazy';
       img.setAttribute('referrerpolicy', 'no-referrer');
-      img.className = 'game-thumb w-full h-full object-cover block';
+      img.className = 'game-thumb';
       img.addEventListener('error', () => {
         mediaBtn.innerHTML = '';
         mediaBtn.appendChild(createInlineArtSvg(game.svgKey || 'default', game.title));
@@ -376,39 +379,33 @@ function renderCatalog() {
       mediaBtn.appendChild(createInlineArtSvg(game.svgKey || 'default', game.title));
     }
 
-    // Body
     const body = document.createElement('div');
-    body.className = 'p-4 flex-1 flex flex-col';
+    body.className = 'card-body';
 
     const title = document.createElement('h3');
-    title.className = 'font-display text-lg font-bold text-[#F3F4F6] leading-snug truncate';
+    title.className = 'card-title';
     title.textContent = game.title;
 
-    // Zero-pill metadata line
     const meta = document.createElement('p');
-    meta.className = 'text-xs text-[#9CA3AF] mt-1 truncate';
+    meta.className = 'card-meta';
     meta.textContent = `${game.category} · ${game.controls}`;
 
     const desc = document.createElement('p');
-    desc.className = 'text-sm text-[#9CA3AF] mt-2.5 leading-relaxed line-clamp-2 flex-1';
+    desc.className = 'card-desc';
     desc.textContent = game.description;
 
     const actions = document.createElement('div');
-    actions.className = 'mt-4 pt-3 border-t border-[#222734] flex items-center justify-between gap-3';
+    actions.className = 'card-actions';
 
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
-    playBtn.className = 'px-4 py-1.5 text-xs font-bold text-[#0F1115] bg-[#FF6B4A] rounded-lg hover:bg-[#FF8063] transition-colors whitespace-nowrap shrink-0 cursor-pointer';
+    playBtn.className = 'btn btn-primary btn-sm';
     playBtn.textContent = 'Play Now';
     playBtn.addEventListener('click', () => launchGame(game.id));
 
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
-    favBtn.className = `px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-      isFav
-        ? 'bg-[#262B38] border-[#FF6B4A]/60 text-[#F3F4F6]'
-        : 'bg-transparent border-[#2A303E] text-[#9CA3AF] hover:text-[#F3F4F6]'
-    }`;
+    favBtn.className = `btn btn-subtle btn-sm${isFav ? ' is-saved' : ''}`;
     favBtn.textContent = isFav ? 'Favorited' : 'Favorite';
     favBtn.addEventListener('click', () => toggleFavorite(game.id));
 
@@ -430,7 +427,7 @@ async function loadGamesCatalog() {
   state.loading = true;
   renderCatalog();
   try {
-    const res = await fetch('/games.json');
+    const res = await fetch('./games.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('Invalid JSON catalog format');
@@ -440,7 +437,7 @@ async function loadGamesCatalog() {
     els.jsonPreview.textContent = JSON.stringify(data, null, 2);
   } catch (err) {
     state.loading = false;
-    state.error = 'Failed to load /games.json catalog.';
+    state.error = 'Failed to load games.json catalog.';
     console.error(err);
   }
   renderRecent();
@@ -478,9 +475,10 @@ function bindEvents() {
 
   els.randomGameBtn.addEventListener('click', () => {
     if (!state.games.length) return;
-    const pool = state.games.length > 1
-      ? state.games.filter((g) => g.id !== state.activeGameId)
-      : state.games;
+    const pool =
+      state.games.length > 1
+        ? state.games.filter((g) => g.id !== state.activeGameId)
+        : state.games;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     launchGame(pick.id);
   });

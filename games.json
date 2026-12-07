@@ -5,9 +5,9 @@
     "category": "Puzzle",
     "description": "Slide numbered tiles across a 4x4 board and merge matching pairs to reach 2048.",
     "controls": "Arrow Keys or WASD",
-    "thumbnail": "/src/assets/images/cover_2048_puzzle_1796686692731.jpg",
+    "thumbnail": "./src/assets/images/cover_2048_puzzle_1796686692731.jpg",
     "featured": true,
-    "iframe": "<iframe src=\"/games/2048.html\" title=\"2048 Grid\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/2048.html\" title=\"2048 Grid\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "block-stacker",
@@ -15,9 +15,9 @@
     "category": "Puzzle",
     "description": "Rotate and drop falling polyomino blocks to clear full horizontal lines before the well overflows.",
     "controls": "Arrows to Move/Rotate · Space to Drop",
-    "thumbnail": "/src/assets/images/cover_block_stacker_1796686694344.jpg",
+    "thumbnail": "./src/assets/images/cover_block_stacker_1796686694344.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"/games/block-stacker.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/block-stacker.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "brick-breaker",
@@ -25,9 +25,9 @@
     "category": "Arcade",
     "description": "Deflect the energy orb with your paddle to shatter layered ceramic bricks and catch paddle boosts.",
     "controls": "Mouse or Left/Right Arrows",
-    "thumbnail": "/src/assets/images/cover_brick_breaker_1796686693925.jpg",
+    "thumbnail": "./src/assets/images/cover_brick_breaker_1796686693925.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"/games/brick-breaker.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/brick-breaker.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "serpent-run",
@@ -35,9 +35,9 @@
     "category": "Arcade",
     "description": "Steer a growing serpent across the grid, collect golden orbs, and avoid colliding with walls or your tail.",
     "controls": "Arrow Keys or WASD",
-    "thumbnail": "/src/assets/images/cover_serpent_run_1796686694046.jpg",
+    "thumbnail": "./src/assets/images/cover_serpent_run_1796686694046.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"/games/serpent-run.html\" title=\"Serpent Run\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/serpent-run.html\" title=\"Serpent Run\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "sky-hopper",
@@ -45,9 +45,9 @@
     "category": "Action",
     "description": "Time every wingbeat to guide the origami swift cleanly through narrow canyon pillars.",
     "controls": "Spacebar or Click",
-    "thumbnail": "/src/assets/images/cover_sky_hopper_1796686696880.jpg",
+    "thumbnail": "./src/assets/images/cover_sky_hopper_1796686696880.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"/games/sky-hopper.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/sky-hopper.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "minesweeper",
@@ -58,7 +58,7 @@
     "thumbnail": "",
     "svgKey": "minesweeper",
     "featured": false,
-    "iframe": "<iframe src=\"/games/minesweeper.html\" title=\"Minesweeper Classic\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Minesweeper Classic\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "dino-dash",
@@ -69,7 +69,7 @@
     "thumbnail": "",
     "svgKey": "dino",
     "featured": false,
-    "iframe": "<iframe src=\"/games/dino-dash.html\" title=\"Dino Dash\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/dino-dash.html\" title=\"Dino Dash\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   },
   {
     "id": "four-in-a-row",
@@ -80,6 +80,6 @@
     "thumbnail": "",
     "svgKey": "four",
     "featured": false,
-    "iframe": "<iframe src=\"/games/four-in-a-row.html\" title=\"Four in a Row\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/four-in-a-row.html\" title=\"Four in a Row\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
   }
 ]
