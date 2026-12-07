@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Dash</title>
+  <style>
+    :root { --bg:#0f1115; --surface:#171a21; --border:#2c3342; --text:#f3f4f6; --muted:#9ca3af; --accent:#ff6b4a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; user-select: none;
+    }
+    .hud { width: 100%; max-width: 660px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .stage { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; max-width: 660px; width: 100%; }
+    canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: #0b0d11; }
+    .btn { background: var(--accent); color: #0f1115; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .overlay {
+      position: absolute; inset: 10px; background: rgba(15,17,21,0.86); border-radius: 6px;
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;
+    }
+    .overlay.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <div>Distance: <strong id="score">0</strong> · Best: <strong id="best">0</strong></div>
+    <span style="font-size:12px; color:var(--muted);">Space / Up to Jump · Down to Duck</span>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="640" height="240"></canvas>
+    <div id="overlay" class="overlay show">
+      <h2 id="ovTitle" style="font-size:26px; font-weight:800;">Dino Dash</h2>
+      <p id="ovSub" style="color:var(--muted); font-size:14px;">Leap over desert obstacles as speed ramps up.</p>
+      <button id="startBtn" class="btn" type="button">Start Run</button>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const GROUND = 198;
+    let dino, obstacles, speed, score, best = Number(localStorage.getItem('pa_dino_best') || 0), running = false, spawnTick = 0, ducking = false;
+    document.getElementById('best').textContent = String(best);
+
+    function start() {
+      dino = { x: 64, y: GROUND - 38, w: 28, h: 38, vy: 0, grounded: true };
+      obstacles = [];
+      speed = 5.5;
+      score = 0;
+      spawnTick = 40;
+      ducking = false;
+      running = true;
+      overlay.classList.remove('show');
+      requestAnimationFrame(loop);
+    }
+
+    function jump() {
+      if (!running) return;
+      if (dino.grounded) {
+        dino.vy = -11.5;
+        dino.grounded = false;
+      }
+    }
+
+    function loop() {
+      if (!running) return;
+      score += 0.25;
+      speed = Math.min(12, 5.5 + score / 220);
+      const disp = Math.floor(score);
+      document.getElementById('score').textContent = String(disp);
+      if (disp > best) {
+        best = disp;
+        localStorage.setItem('pa_dino_best', String(best));
+        document.getElementById('best').textContent = String(best);
+      }
+
+      const targetH = ducking && dino.grounded ? 22 : 38;
+      dino.h = targetH;
+      dino.vy += 0.62;
+      dino.y += dino.vy;
+      if (dino.y >= GROUND - dino.h) {
+        dino.y = GROUND - dino.h;
+        dino.vy = 0;
+        dino.grounded = true;
+      }
+
+      spawnTick--;
+      if (spawnTick <= 0) {
+        const high = Math.random() < 0.28 && score > 80;
+        obstacles.push({
+          x: canvas.width + 20,
+          y: high ? GROUND - 54 : GROUND - (26 + Math.random() * 18),
+          w: high ? 32 : 18 + Math.random() * 14,
+          h: high ? 20 : 34,
+          high
+        });
+        spawnTick = Math.max(38, Math.floor(78 - speed * 3 + Math.random() * 45));
+      }
+
+      for (const ob of obstacles) {
+        ob.x -= speed;
+        if (dino.x + 4 < ob.x + ob.w && dino.x + dino.w - 4 > ob.x &&
+            dino.y + 4 < ob.y + ob.h && dino.y + dino.h - 4 > ob.y) {
+          running = false;
+          document.getElementById('ovTitle').textContent = 'Run Ended';
+          document.getElementById('ovSub').textContent = `Distance: ${disp}`;
+          document.getElementById('startBtn').textContent = 'Play Again';
+          overlay.classList.add('show');
+          return;
+        }
+      }
+      obstacles = obstacles.filter(o => o.x + o.w > -20);
+
+      ctx.fillStyle = '#0b0d11';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = '#2c3342';
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND);
+      ctx.lineTo(canvas.width, GROUND);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillRect(dino.x, dino.y, dino.w, dino.h);
+      ctx.fillStyle = '#0b0d11';
+      ctx.fillRect(dino.x + dino.w - 8, dino.y + 6, 4, 4);
+
+      for (const ob of obstacles) {
+        ctx.fillStyle = ob.high ? '#f59e0b' : '#ff6b4a';
+        ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'ArrowUp') { e.preventDefault(); jump(); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); ducking = true; }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowDown') ducking = false;
+    });
+    canvas.addEventListener('mousedown', jump);
+    document.getElementById('startBtn').addEventListener('click', start);
+  </script>
+</body>
+</html>

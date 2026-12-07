@@ -1,0 +1,6 @@
+{
+  "name": "PocketArcade",
+  "description": "A clean, fast unblocked browser games portal where every game is stored as an iframe in a JSON catalog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
