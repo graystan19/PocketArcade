@@ -34,6 +34,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(gamesJson)) {
             fs.copyFileSync(gamesJson, distGamesJson);
           }
+          const nojekyll = path.resolve(__dirname, '.nojekyll');
+          const distNojekyll = path.resolve(distDir, '.nojekyll');
+          if (fs.existsSync(distDir) && fs.existsSync(nojekyll)) {
+            fs.copyFileSync(nojekyll, distNojekyll);
+          }
         },
       },
     ],
