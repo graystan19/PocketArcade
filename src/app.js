@@ -405,6 +405,12 @@ function renderCatalog() {
       img.setAttribute('referrerpolicy', 'no-referrer');
       img.className = 'game-thumb';
       img.addEventListener('error', () => {
+        const rawSrc = img.getAttribute('src') || '';
+        if (rawSrc.startsWith('./assets/') && !img.dataset.retriedPublic) {
+          img.dataset.retriedPublic = '1';
+          img.src = rawSrc.replace('./assets/', './public/assets/');
+          return;
+        }
         mediaBtn.innerHTML = '';
         mediaBtn.appendChild(createInlineArtSvg(game.svgKey || 'default', game.title));
       });

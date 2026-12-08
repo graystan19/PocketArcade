@@ -15,7 +15,7 @@
     "category": "Puzzle",
     "description": "Daily open-prompt trivia and word-association dive where rarer valid answers sink your krill deeper into the ocean.",
     "controls": "Keyboard & Mouse",
-    "thumbnail": "./src/assets/images/cover_krillion_1796690215185.jpg",
+    "thumbnail": "./src/assets/images/cover_krillion_hd_1796696521250.jpg",
     "featured": false,
     "iframe": "<iframe src=\"https://playdaily.org/krillion\" title=\"Krillion\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
@@ -25,8 +25,38 @@
     "category": "Action",
     "description": "Atmospheric midnight survival thriller where you search the house and find hiding spots before the intruder arrives.",
     "controls": "WASD to Move · Mouse & E to Interact",
-    "thumbnail": "./src/assets/images/cover_window_game_1796691887119.jpg",
+    "thumbnail": "./assets/aistudio/image_d2009857.png",
     "featured": false,
     "iframe": "<iframe src=\"./games/the-man-from-the-window.html\" title=\"The Man From The Window\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "ice-baby-quest",
+    "title": "Ice Baby Quest",
+    "category": "Action",
+    "description": "Explore a surreal 3D neighborhood, talk to quirky characters, and solve clues to track down the Ice Baby.",
+    "controls": "WASD to Move · Space Jump · Click Interact",
+    "thumbnail": "./assets/aistudio/image_3bd15d0b.png",
+    "featured": false,
+    "iframe": "<iframe src=\"https://azgames.io/ice-baby-quest.embed\" title=\"Ice Baby Quest\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "snake-io",
+    "title": "Snake.io",
+    "category": "Arcade",
+    "description": "Slither through a crowded arena, eat glowing pellets to grow longer, and cut off rival snakes to claim their mass.",
+    "controls": "Mouse or Arrow Keys · Click/Space Boost",
+    "thumbnail": "./src/assets/images/cover_snake_io_1796695616635.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"https://games.crazygames.com/en_US/snake-io/index.html\" title=\"Snake.io\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "html5b",
+    "title": "BFDIA 5b",
+    "category": "Puzzle",
+    "description": "Switch between characters, carry crates, and trigger switches to guide everyone safely through 50+ puzzle-platformer levels.",
+    "controls": "WASD or Arrow Keys · Space/Z/X Action",
+    "thumbnail": "./assets/aistudio/image_df23cd2b.png",
+    "featured": false,
+    "iframe": "<iframe src=\"https://coppersalts.github.io/HTML5b/\" title=\"BFDIA 5b\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   }
 ]
