@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Man From The Window</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --surface: #171a21;
+        --border: #252a36;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #ff6b4a;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      }
+      #loader-box {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        text-align: center;
+        background: var(--bg);
+      }
+      #loader-title {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+      #loading-text {
+        font-size: 14px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        max-width: 420px;
+      }
+      .progress-track {
+        width: 100%;
+        max-width: 340px;
+        height: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      #progress-fill {
+        width: 0%;
+        height: 100%;
+        background: var(--accent);
+        transition: width 120ms ease;
+      }
+      #retry-btn {
+        display: none;
+        background: var(--accent);
+        color: #0f1115;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #unity-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        background: #0f1115;
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader-box">
+      <div id="loader-title">The Man From The Window</div>
+      <div id="loading-text">Starting download...</div>
+      <div class="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+      <button id="retry-btn" type="button">Retry Load</button>
+    </div>
+
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+
+    <script src="https://cdn.jsdelivr.net/gh/styles-css-files/00v00v00v500v00v00@7d3b1a6bcbf71af06501de4fed54e8bf1a7404be/css/Build/build.loader.js"></script>
+    <script>
+      const JSDELIVR_BASE =
+        'https://cdn.jsdelivr.net/gh/styles-css-files/00v00v00v500v00v00@7d3b1a6bcbf71af06501de4fed54e8bf1a7404be/css/';
+      const RAW_GH_BASE =
+        'https://raw.githubusercontent.com/styles-css-files/00v00v00v500v00v00/7d3b1a6bcbf71af06501de4fed54e8bf1a7404be/css/';
+      const CDN_BASES = [JSDELIVR_BASE, RAW_GH_BASE];
+      const TOTAL_BYTES = 85185223;
+
+      const loaderBox = document.getElementById('loader-box');
+      const loadingText = document.getElementById('loading-text');
+      const progressFill = document.getElementById('progress-fill');
+      const retryBtn = document.getElementById('retry-btn');
+      const canvas = document.getElementById('unity-canvas');
+
+      const bytesByPart = {};
+
+      function updateByteProgress() {
+        let loaded = 0;
+        for (const k in bytesByPart) {
+          loaded += bytesByPart[k];
+        }
+        const mbLoaded = (loaded / (1024 * 1024)).toFixed(1);
+        const mbTotal = (TOTAL_BYTES / (1024 * 1024)).toFixed(1);
+        const pctRaw = Math.min(100, Math.round((loaded / TOTAL_BYTES) * 100));
+        const barPct = Math.min(85, Math.round((loaded / TOTAL_BYTES) * 85));
+        progressFill.style.width = barPct + '%';
+        loadingText.textContent = 'Downloading game data: ' + mbLoaded + ' / ' + mbTotal + ' MB (' + pctRaw + '%)';
+      }
+
+      async function fetchStreamedBuffer(url, partKey) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
+        let res;
+        try {
+          res = await fetch(url, { signal: controller.signal, mode: 'cors' });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        if (!res.body || !res.body.getReader) {
+          const buf = await res.arrayBuffer();
+          bytesByPart[partKey] = buf.byteLength;
+          updateByteProgress();
+          return buf;
+        }
+
+        const reader = res.body.getReader();
+        const chunks = [];
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          total += value.byteLength;
+          bytesByPart[partKey] = total;
+          updateByteProgress();
+        }
+
+        const merged = new Uint8Array(total);
+        let offset = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        return merged.buffer;
+      }
+
+      async function fetchPartWithFallback(relPath) {
+        let lastErr;
+        for (const base of CDN_BASES) {
+          try {
+            bytesByPart[relPath] = 0;
+            return await fetchStreamedBuffer(base + relPath, relPath);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Failed to download ' + relPath);
+      }
+
+      async function fetchMergedBlobUrl(parts, mimeType) {
+        const buffers = await Promise.all(parts.map((p) => fetchPartWithFallback(p)));
+        const blob = mimeType ? new Blob(buffers, { type: mimeType }) : new Blob(buffers);
+        return URL.createObjectURL(blob);
+      }
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function showError(msg) {
+        loadingText.textContent = msg;
+        retryBtn.style.display = 'inline-block';
+      }
+
+      async function bootGame() {
+        for (const k in bytesByPart) delete bytesByPart[k];
+        retryBtn.style.display = 'none';
+        progressFill.style.width = '2%';
+        loadingText.textContent = 'Downloading game data: 0.0 / 81.2 MB (0%)';
+
+        try {
+          if (typeof window.createUnityInstance !== 'function') {
+            throw new Error('Unity loader script (build.loader.js) failed to load from jsDelivr CDN.');
+          }
+
+          const [dataUrl, wasmUrl] = await Promise.all([
+            fetchMergedBlobUrl(['Build/build.data.part1', 'Build/build.data.part2', 'Build/build.data.part3']),
+            fetchMergedBlobUrl(['Build/build.wasm.part1', 'Build/build.wasm.part2'], 'application/wasm')
+          ]);
+
+          resizeCanvas();
+          progressFill.style.width = '88%';
+          loadingText.textContent = 'Starting WebGL engine...';
+
+          await window.createUnityInstance(
+            canvas,
+            {
+              dataUrl: dataUrl,
+              frameworkUrl: JSDELIVR_BASE + 'Build/build.framework.js',
+              codeUrl: wasmUrl,
+              streamingAssetsUrl: JSDELIVR_BASE + 'StreamingAssets',
+              companyName: 'Zed_Technician',
+              productName: 'TheManFromTheWindow',
+              productVersion: '0.9921',
+              matchWebGLToCanvasSize: true
+            },
+            (progress) => {
+              const pct = 88 + Math.round(progress * 12);
+              progressFill.style.width = pct + '%';
+              loadingText.textContent = 'Initializing WebGL (' + Math.round(progress * 100) + '%)...';
+            }
+          );
+
+          loaderBox.style.display = 'none';
+          canvas.style.display = 'block';
+          canvas.focus();
+        } catch (err) {
+          console.error(err);
+          showError('Error: ' + (err && err.message ? err.message : 'Unable to load game files.'));
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      canvas.addEventListener('click', () => canvas.focus());
+      retryBtn.addEventListener('click', bootGame);
+
+      bootGame();
+    </script>
+  </body>
+</html>

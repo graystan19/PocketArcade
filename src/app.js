@@ -74,6 +74,8 @@ function buildIframeFromCatalogEntry(game) {
   let src = '';
   let title = game.title || 'Game';
   let allow = 'fullscreen; autoplay';
+  let sandbox = '';
+  let nameAttr = '';
 
   if (typeof game.iframe === 'string' && game.iframe.trim().startsWith('<')) {
     const parser = new DOMParser();
@@ -83,6 +85,8 @@ function buildIframeFromCatalogEntry(game) {
       src = parsedFrame.getAttribute('src') || '';
       title = parsedFrame.getAttribute('title') || title;
       allow = parsedFrame.getAttribute('allow') || allow;
+      sandbox = parsedFrame.getAttribute('sandbox') || '';
+      nameAttr = parsedFrame.getAttribute('name') || '';
     }
   } else if (typeof game.src === 'string') {
     src = game.src;
@@ -100,6 +104,8 @@ function buildIframeFromCatalogEntry(game) {
 
   iframe.src = src;
   iframe.title = title;
+  if (nameAttr) iframe.name = nameAttr;
+  if (sandbox) iframe.setAttribute('sandbox', sandbox);
   iframe.setAttribute('allow', allow);
   iframe.setAttribute('allowfullscreen', '');
   iframe.setAttribute('loading', 'eager');
@@ -147,6 +153,17 @@ function createInlineArtSvg(svgKey, title) {
       <rect x="182" y="140" width="22" height="44" rx="4" fill="#FF6B4A"/>
       <rect x="242" y="126" width="18" height="58" rx="4" fill="#F59E0B"/>
       <circle cx="264" cy="58" r="16" fill="#232938"/>
+    `;
+  } else if (svgKey === 'arcade') {
+    svg.innerHTML = `
+      <rect width="320" height="240" fill="#12151C"/>
+      <rect x="64" y="42" width="192" height="156" rx="16" fill="#1A202C" stroke="#2B3345" stroke-width="2"/>
+      <rect x="88" y="66" width="144" height="72" rx="8" fill="#0F1115" stroke="#2D3546" stroke-width="2"/>
+      <polygon points="150,86 150,118 176,102" fill="#FF6B4A"/>
+      <circle cx="112" cy="164" r="10" fill="#2A3244"/>
+      <circle cx="144" cy="164" r="7" fill="#FF6B4A"/>
+      <circle cx="170" cy="164" r="7" fill="#F59E0B"/>
+      <rect x="194" y="158" width="24" height="12" rx="4" fill="#2A3244"/>
     `;
   } else {
     svg.innerHTML = `
@@ -327,11 +344,28 @@ function renderCatalog() {
   if (list.length === 0) {
     els.gamesGrid.innerHTML = '';
     els.catalogStatus.classList.remove('hidden');
+    els.catalogStatus.innerHTML = '';
+
+    if (state.games.length === 0) {
+      const p = document.createElement('p');
+      p.style.marginBottom = '16px';
+      p.textContent = 'No games in games.json yet. Add game objects with an iframe field to populate your arcade.';
+      const inspectBtn = document.createElement('button');
+      inspectBtn.type = 'button';
+      inspectBtn.className = 'btn btn-primary btn-sm';
+      inspectBtn.textContent = 'View games.json Format';
+      inspectBtn.addEventListener('click', () => {
+        els.jsonModal.classList.remove('hidden');
+      });
+      els.catalogStatus.appendChild(p);
+      els.catalogStatus.appendChild(inspectBtn);
+      return;
+    }
+
     const msg =
       state.filter === 'Favorites'
         ? 'No favorite games saved yet. Save any game from the catalog to find it quickly here.'
         : 'No games matched your current filter or search.';
-    els.catalogStatus.innerHTML = '';
     const p = document.createElement('p');
     p.style.marginBottom = '16px';
     p.textContent = msg;
@@ -434,7 +468,25 @@ async function loadGamesCatalog() {
     state.games = data;
     state.loading = false;
     state.error = null;
-    els.jsonPreview.textContent = JSON.stringify(data, null, 2);
+    els.jsonPreview.textContent =
+      data.length > 0
+        ? JSON.stringify(data, null, 2)
+        : JSON.stringify(
+            [
+              {
+                id: 'example-game',
+                title: 'Example Game',
+                category: 'Arcade',
+                description: 'Short description of the game.',
+                controls: 'Arrow Keys or Mouse',
+                thumbnail: '',
+                featured: true,
+                iframe: '<iframe src="https://example.com/game" title="Example Game" loading="lazy" allow="fullscreen"></iframe>'
+              }
+            ],
+            null,
+            2
+          );
   } catch (err) {
     state.loading = false;
     state.error = 'Failed to load games.json catalog.';
@@ -474,7 +526,10 @@ function bindEvents() {
   });
 
   els.randomGameBtn.addEventListener('click', () => {
-    if (!state.games.length) return;
+    if (!state.games.length) {
+      els.jsonModal.classList.remove('hidden');
+      return;
+    }
     const pool =
       state.games.length > 1
         ? state.games.filter((g) => g.id !== state.activeGameId)
@@ -484,6 +539,10 @@ function bindEvents() {
   });
 
   els.playFeaturedBtn.addEventListener('click', () => {
+    if (!state.games.length) {
+      els.jsonModal.classList.remove('hidden');
+      return;
+    }
     const featured = state.games.find((g) => g.featured) || state.games[0];
     if (featured) launchGame(featured.id);
   });

@@ -1,85 +1,32 @@
 [
   {
-    "id": "2048-grid",
-    "title": "2048 Grid",
-    "category": "Puzzle",
-    "description": "Slide numbered tiles across a 4x4 board and merge matching pairs to reach 2048.",
-    "controls": "Arrow Keys or WASD",
-    "thumbnail": "./src/assets/images/cover_2048_puzzle_1796686692731.jpg",
+    "id": "frontwars",
+    "title": "FrontWars",
+    "category": "Strategy",
+    "description": "Fast-paced multiplayer territory strategy game where you expand borders, build cities and ports, and conquer the world map.",
+    "controls": "Mouse Click & Scroll",
+    "thumbnail": "./src/assets/images/cover_frontwars_1796690083458.jpg",
     "featured": true,
-    "iframe": "<iframe src=\"./games/2048.html\" title=\"2048 Grid\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"https://frontwars.io/\" title=\"FrontWars\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
   {
-    "id": "block-stacker",
-    "title": "Block Stacker",
+    "id": "krillion",
+    "title": "Krillion",
     "category": "Puzzle",
-    "description": "Rotate and drop falling polyomino blocks to clear full horizontal lines before the well overflows.",
-    "controls": "Arrows to Move/Rotate · Space to Drop",
-    "thumbnail": "./src/assets/images/cover_block_stacker_1796686694344.jpg",
+    "description": "Daily open-prompt trivia and word-association dive where rarer valid answers sink your krill deeper into the ocean.",
+    "controls": "Keyboard & Mouse",
+    "thumbnail": "./src/assets/images/cover_krillion_1796690215185.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"./games/block-stacker.html\" title=\"Block Stacker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"https://playdaily.org/krillion\" title=\"Krillion\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
   {
-    "id": "brick-breaker",
-    "title": "Brick Breaker",
-    "category": "Arcade",
-    "description": "Deflect the energy orb with your paddle to shatter layered ceramic bricks and catch paddle boosts.",
-    "controls": "Mouse or Left/Right Arrows",
-    "thumbnail": "./src/assets/images/cover_brick_breaker_1796686693925.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/brick-breaker.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
-  },
-  {
-    "id": "serpent-run",
-    "title": "Serpent Run",
-    "category": "Arcade",
-    "description": "Steer a growing serpent across the grid, collect golden orbs, and avoid colliding with walls or your tail.",
-    "controls": "Arrow Keys or WASD",
-    "thumbnail": "./src/assets/images/cover_serpent_run_1796686694046.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/serpent-run.html\" title=\"Serpent Run\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
-  },
-  {
-    "id": "sky-hopper",
-    "title": "Sky Hopper",
+    "id": "the-man-from-the-window",
+    "title": "The Man From The Window",
     "category": "Action",
-    "description": "Time every wingbeat to guide the origami swift cleanly through narrow canyon pillars.",
-    "controls": "Spacebar or Click",
-    "thumbnail": "./src/assets/images/cover_sky_hopper_1796686696880.jpg",
+    "description": "Atmospheric midnight survival thriller where you search the house and find hiding spots before the intruder arrives.",
+    "controls": "WASD to Move · Mouse & E to Interact",
+    "thumbnail": "./src/assets/images/cover_window_game_1796691887119.jpg",
     "featured": false,
-    "iframe": "<iframe src=\"./games/sky-hopper.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
-  },
-  {
-    "id": "minesweeper",
-    "title": "Minesweeper Classic",
-    "category": "Strategy",
-    "description": "Uncover safe cells using numerical adjacency clues and flag every hidden mine on the board.",
-    "controls": "Left Click Reveal · Right Click Flag",
-    "thumbnail": "",
-    "svgKey": "minesweeper",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Minesweeper Classic\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
-  },
-  {
-    "id": "dino-dash",
-    "title": "Dino Dash",
-    "category": "Action",
-    "description": "Sprint across an endless desert horizon, leaping over obstacles and ducking low-flying hazards.",
-    "controls": "Space / Up to Jump · Down to Duck",
-    "thumbnail": "",
-    "svgKey": "dino",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/dino-dash.html\" title=\"Dino Dash\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
-  },
-  {
-    "id": "four-in-a-row",
-    "title": "Four in a Row",
-    "category": "Strategy",
-    "description": "Outsmart the tactical bot or challenge a friend locally by connecting four discs in any line.",
-    "controls": "Click Column to Drop Disc",
-    "thumbnail": "",
-    "svgKey": "four",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/four-in-a-row.html\" title=\"Four in a Row\" loading=\"lazy\" allow=\"fullscreen\"></iframe>"
+    "iframe": "<iframe src=\"./games/the-man-from-the-window.html\" title=\"The Man From The Window\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   }
 ]
