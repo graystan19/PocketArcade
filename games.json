@@ -1,5 +1,45 @@
 [
   {
+    "id": "baldis-basics",
+    "title": "Baldi's Basics",
+    "category": "Action",
+    "description": "Collect all seven notebooks across the schoolhouse hallways while avoiding Baldi and navigating quirky faculty obstacles.",
+    "controls": "WASD to Move · Shift Run · Mouse Look/Click",
+    "thumbnail": "./src/assets/images/cover_baldis_basics_1796772027990.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"https://baldis-basics-online.github.io/file/\" title=\"Baldi's Basics\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "html5b",
+    "title": "BFDIA 5b",
+    "category": "Puzzle",
+    "description": "Switch between characters, carry crates, and trigger switches to guide everyone safely through 50+ puzzle-platformer levels.",
+    "controls": "WASD or Arrow Keys · Space/Z/X Action",
+    "thumbnail": "./assets/aistudio/image_df23cd2b.png",
+    "featured": false,
+    "iframe": "<iframe src=\"https://coppersalts.github.io/HTML5b/\" title=\"BFDIA 5b\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "chess",
+    "title": "Chess",
+    "category": "Strategy",
+    "description": "Classic 8x8 strategy board game—challenge computer opponents across multiple difficulty levels or play a local match.",
+    "controls": "Mouse Click & Drag",
+    "thumbnail": "./src/assets/images/cover_chess_1796773019817.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"https://games.crazygames.com/en_US/chess-free/index.html\" title=\"Chess\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
+    "id": "cookie-clicker",
+    "title": "Cookie Clicker",
+    "category": "Arcade",
+    "description": "Bake endless cookies by clicking, hiring grandmas, building factories, and unlocking upgrades and golden cookies.",
+    "controls": "Mouse Click",
+    "thumbnail": "./src/assets/images/cover_cookie_clicker_1796773020237.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"https://cookieclickerunblocked.github.io/games/cookie-clicker/index.html\" title=\"Cookie Clicker\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
     "id": "frontwars",
     "title": "FrontWars",
     "category": "Strategy",
@@ -8,26 +48,6 @@
     "thumbnail": "./src/assets/images/cover_frontwars_1796690083458.jpg",
     "featured": true,
     "iframe": "<iframe src=\"https://frontwars.io/\" title=\"FrontWars\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
-  },
-  {
-    "id": "krillion",
-    "title": "Krillion",
-    "category": "Puzzle",
-    "description": "Daily open-prompt trivia and word-association dive where rarer valid answers sink your krill deeper into the ocean.",
-    "controls": "Keyboard & Mouse",
-    "thumbnail": "./src/assets/images/cover_krillion_hd_1796696521250.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"https://playdaily.org/krillion\" title=\"Krillion\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
-  },
-  {
-    "id": "the-man-from-the-window",
-    "title": "The Man From The Window",
-    "category": "Action",
-    "description": "Atmospheric midnight survival thriller where you search the house and find hiding spots before the intruder arrives.",
-    "controls": "WASD to Move · Mouse & E to Interact",
-    "thumbnail": "./assets/aistudio/image_d2009857.png",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/the-man-from-the-window.html\" title=\"The Man From The Window\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
   {
     "id": "ice-baby-quest",
@@ -40,6 +60,16 @@
     "iframe": "<iframe src=\"https://azgames.io/ice-baby-quest.embed\" title=\"Ice Baby Quest\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
   {
+    "id": "krillion",
+    "title": "Krillion",
+    "category": "Puzzle",
+    "description": "Daily open-prompt trivia and word-association dive where rarer valid answers sink your krill deeper into the ocean.",
+    "controls": "Keyboard & Mouse",
+    "thumbnail": "./src/assets/images/cover_krillion_hd_1796696521250.jpg",
+    "featured": false,
+    "iframe": "<iframe src=\"https://playdaily.org/krillion\" title=\"Krillion\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+  },
+  {
     "id": "snake-io",
     "title": "Snake.io",
     "category": "Arcade",
@@ -50,13 +80,13 @@
     "iframe": "<iframe src=\"https://games.crazygames.com/en_US/snake-io/index.html\" title=\"Snake.io\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   },
   {
-    "id": "html5b",
-    "title": "BFDIA 5b",
-    "category": "Puzzle",
-    "description": "Switch between characters, carry crates, and trigger switches to guide everyone safely through 50+ puzzle-platformer levels.",
-    "controls": "WASD or Arrow Keys · Space/Z/X Action",
-    "thumbnail": "./assets/aistudio/image_df23cd2b.png",
+    "id": "the-man-from-the-window",
+    "title": "The Man From The Window",
+    "category": "Action",
+    "description": "Atmospheric midnight survival thriller where you search the house and find hiding spots before the intruder arrives.",
+    "controls": "WASD to Move · Mouse & E to Interact",
+    "thumbnail": "./assets/aistudio/image_d2009857.png",
     "featured": false,
-    "iframe": "<iframe src=\"https://coppersalts.github.io/HTML5b/\" title=\"BFDIA 5b\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
+    "iframe": "<iframe src=\"./games/the-man-from-the-window.html\" title=\"The Man From The Window\" loading=\"lazy\" allow=\"fullscreen; autoplay\"></iframe>"
   }
 ]

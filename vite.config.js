@@ -39,6 +39,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(nojekyll)) {
             fs.copyFileSync(nojekyll, distNojekyll);
           }
+          const firebaseConfig = path.resolve(__dirname, 'firebase-applet-config.json');
+          const distFirebaseConfig = path.resolve(distDir, 'firebase-applet-config.json');
+          if (fs.existsSync(distDir) && fs.existsSync(firebaseConfig)) {
+            fs.copyFileSync(firebaseConfig, distFirebaseConfig);
+          }
         },
       },
     ],

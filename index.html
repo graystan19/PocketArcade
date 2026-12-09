@@ -29,13 +29,22 @@
             <button type="button" data-nav-category="Favorites" class="nav-link">Favorites</button>
           </nav>
 
-          <div>
+          <div class="header-actions">
+            <button id="authSignInBtn" type="button" class="btn btn-secondary">Sign In</button>
+            <div id="authUserGroup" class="auth-user-group hidden">
+              <span id="authUserLabel" class="auth-user-label"></span>
+              <button id="authSignOutBtn" type="button" class="btn btn-secondary btn-sm">Sign Out</button>
+            </div>
             <button id="randomGameBtn" type="button" class="btn btn-primary">Random Game</button>
           </div>
         </div>
       </header>
 
       <main class="container main-content">
+        <div id="authNotice" class="auth-notice hidden" role="status">
+          <span id="authNoticeText"></span>
+          <button id="authNoticeClose" type="button" class="auth-notice-close" aria-label="Dismiss">&times;</button>
+        </div>
         <!-- Active Game Player (Hidden until a game is launched) -->
         <section id="playerSection" class="player-section hidden" aria-label="Game player">
           <div class="player-toolbar">

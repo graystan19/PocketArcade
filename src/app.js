@@ -1,5 +1,15 @@
 // PocketArcade — Vanilla JS controller reading iframe entries from ./games.json
 
+import {
+  initFirebase,
+  subscribeAuth,
+  signInWithGoogle,
+  signOutUser,
+  fetchUserFavoritesDoc,
+  saveUserFavoritesDoc,
+  sanitizeFavoriteIds
+} from './firebase.js';
+
 const STORAGE_FAVS = 'pa_favorites_v1';
 const STORAGE_RECENT = 'pa_recent_v1';
 
@@ -12,13 +22,24 @@ const state = {
   favorites: loadStringArray(STORAGE_FAVS),
   recent: loadStringArray(STORAGE_RECENT),
   loading: true,
-  error: null
+  error: null,
+  user: null,
+  authReady: false,
+  userDocExists: false,
+  cloudSyncReady: false
 };
 
 const els = {
   brandLink: document.getElementById('brandLink'),
   navLinks: document.querySelectorAll('[data-nav-category]'),
   filterTabs: document.querySelectorAll('[data-filter]'),
+  authSignInBtn: document.getElementById('authSignInBtn'),
+  authUserGroup: document.getElementById('authUserGroup'),
+  authUserLabel: document.getElementById('authUserLabel'),
+  authSignOutBtn: document.getElementById('authSignOutBtn'),
+  authNotice: document.getElementById('authNotice'),
+  authNoticeText: document.getElementById('authNoticeText'),
+  authNoticeClose: document.getElementById('authNoticeClose'),
   randomGameBtn: document.getElementById('randomGameBtn'),
   playFeaturedBtn: document.getElementById('playFeaturedBtn'),
   searchInput: document.getElementById('searchInput'),
@@ -206,14 +227,57 @@ function getFilteredGames() {
   });
 }
 
+function showAuthNotice(message) {
+  if (!els.authNotice || !els.authNoticeText) return;
+  els.authNoticeText.textContent = message;
+  els.authNotice.classList.remove('hidden');
+}
+
+function hideAuthNotice() {
+  if (!els.authNotice) return;
+  els.authNotice.classList.add('hidden');
+}
+
+function renderAuthControls() {
+  if (!els.authSignInBtn || !els.authUserGroup || !els.authUserLabel) return;
+  if (state.user) {
+    const label = state.user.displayName || state.user.email || 'Account';
+    els.authUserLabel.textContent = label;
+    els.authUserLabel.title = state.user.email || label;
+    els.authSignInBtn.classList.add('hidden');
+    els.authUserGroup.classList.remove('hidden');
+  } else {
+    els.authUserGroup.classList.add('hidden');
+    els.authSignInBtn.classList.remove('hidden');
+  }
+}
+
+async function persistFavoritesToCloud(nextFavorites) {
+  if (!state.authReady || !state.user || !state.cloudSyncReady) return;
+  const uid = state.user.uid;
+  try {
+    const ok = await saveUserFavoritesDoc(uid, nextFavorites, state.userDocExists);
+    if (ok) {
+      state.userDocExists = true;
+    }
+  } catch (err) {
+    console.error(err);
+    showAuthNotice('Could not sync favorites to your account right now.');
+  }
+}
+
 function toggleFavorite(gameId) {
   const exists = state.favorites.includes(gameId);
-  if (exists) {
-    state.favorites = state.favorites.filter((id) => id !== gameId);
+  const next = exists
+    ? state.favorites.filter((id) => id !== gameId)
+    : sanitizeFavoriteIds([gameId, ...state.favorites]);
+
+  state.favorites = next;
+  if (state.user && state.cloudSyncReady) {
+    persistFavoritesToCloud(next);
   } else {
-    state.favorites = [gameId, ...state.favorites];
+    saveStringArray(STORAGE_FAVS, next);
   }
-  saveStringArray(STORAGE_FAVS, state.favorites);
   renderCatalog();
   updatePlayerFavoriteButton();
 }
@@ -471,12 +535,17 @@ async function loadGamesCatalog() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error('Invalid JSON catalog format');
-    state.games = data;
+    const sorted = [...data].sort((a, b) =>
+      String(a.title || '').localeCompare(String(b.title || ''), undefined, {
+        sensitivity: 'base'
+      })
+    );
+    state.games = sorted;
     state.loading = false;
     state.error = null;
     els.jsonPreview.textContent =
-      data.length > 0
-        ? JSON.stringify(data, null, 2)
+      sorted.length > 0
+        ? JSON.stringify(sorted, null, 2)
         : JSON.stringify(
             [
               {
@@ -598,6 +667,44 @@ function bindEvents() {
     }
   });
 
+  if (els.authNoticeClose) {
+    els.authNoticeClose.addEventListener('click', hideAuthNotice);
+  }
+
+  if (els.authSignInBtn) {
+    els.authSignInBtn.addEventListener('click', async () => {
+      hideAuthNotice();
+      els.authSignInBtn.disabled = true;
+      els.authSignInBtn.textContent = 'Signing in...';
+      try {
+        await signInWithGoogle();
+      } catch (err) {
+        const code = err && err.code ? String(err.code) : '';
+        if (code === 'auth/unauthorized-domain') {
+          showAuthNotice(
+            'Add this site domain under Firebase Authentication → Settings → Authorized domains to enable sign-in here.'
+          );
+        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          showAuthNotice('Sign-in did not complete. Please allow popups and try again.');
+        }
+      } finally {
+        els.authSignInBtn.disabled = false;
+        els.authSignInBtn.textContent = 'Sign In';
+      }
+    });
+  }
+
+  if (els.authSignOutBtn) {
+    els.authSignOutBtn.addEventListener('click', async () => {
+      hideAuthNotice();
+      try {
+        await signOutUser();
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
     const tag = document.activeElement ? document.activeElement.tagName : '';
     if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
@@ -617,6 +724,58 @@ function bindEvents() {
   });
 }
 
+async function setupOptionalAuth() {
+  const ready = await initFirebase();
+  if (!ready) {
+    state.authReady = true;
+    renderAuthControls();
+    return;
+  }
+
+  subscribeAuth(async (user) => {
+    state.authReady = true;
+    state.user = user;
+    state.cloudSyncReady = false;
+    state.userDocExists = false;
+    renderAuthControls();
+
+    if (!user) {
+      state.favorites = loadStringArray(STORAGE_FAVS);
+      renderCatalog();
+      updatePlayerFavoriteButton();
+      return;
+    }
+
+    const uid = user.uid;
+    try {
+      const localFavs = loadStringArray(STORAGE_FAVS);
+      const { exists, favorites: cloudFavs } = await fetchUserFavoritesDoc(uid);
+      if (state.user?.uid !== uid) return;
+
+      state.userDocExists = exists;
+      const merged = sanitizeFavoriteIds([...cloudFavs, ...localFavs]);
+      state.favorites = merged;
+      state.cloudSyncReady = true;
+
+      if (!exists || merged.length !== cloudFavs.length) {
+        await persistFavoritesToCloud(merged);
+      }
+      if (localFavs.length > 0) {
+        saveStringArray(STORAGE_FAVS, []);
+      }
+
+      renderCatalog();
+      updatePlayerFavoriteButton();
+    } catch (err) {
+      console.error(err);
+      state.cloudSyncReady = true;
+      showAuthNotice('Signed in, but could not load saved favorites from your account.');
+    }
+  });
+}
+
 setCategoryFilter('All');
+renderAuthControls();
 bindEvents();
 loadGamesCatalog();
+setupOptionalAuth();

@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "UserFavorites": {
+      "title": "UserFavorites",
+      "description": "Saved favorite game IDs for an authenticated PocketArcade user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user who owns these favorites."
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Ordered list of favorited game IDs from games.json (max 100 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the favorites record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the favorites record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "favorites",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserFavorites"
+      },
+      "description": "Stores each signed-in user's synced favorite game IDs."
+    }
+  }
+}
